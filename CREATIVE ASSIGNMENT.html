@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome to the World of Chemistry — Math 101 Creative Project</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background-color: #070d19; color: #e2e8f0; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    input[type="range"] { accent-color: #38bdf8; }
+    .canvas-box canvas { display: block; width: 100% !important; height: 100% !important; outline: none; }
+    .sidebar-drawer { transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1); }
+    .matrix-bracket { position: relative; padding: 6px 10px; }
+    .matrix-bracket::before, .matrix-bracket::after {
+      content: ""; position: absolute; top: 0; bottom: 0; width: 7px;
+      border-top: 2px solid #64748b; border-bottom: 2px solid #64748b;
+    }
+    .matrix-bracket::before { left: 0; border-left: 2px solid #64748b; }
+    .matrix-bracket::after { right: 0; border-right: 2px solid #64748b; }
+    /* Standalone mobile/offline fallbacks */
+    .hidden { display: none !important; }
+    .sidebar-open { transform: translateX(0) !important; }
+    #benzeneMenuBtn { min-width: 44px; min-height: 44px; }
+    .mobile-strip { display: flex; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .mobile-strip::-webkit-scrollbar { display: none; }
+    @media (max-width: 640px) {
+      .canvas-box { height: 240px !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- Top Navigation Bar with Benzene Icon -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Benzene Slide-Bar Toggle Icon -->
+        <button id="benzeneMenuBtn" aria-label="Open navigation menu" title="Open Benzene Navigation Drawer"
+          class="group flex items-center gap-2 px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-sky-500/40 hover:border-sky-400 transition shadow-lg shadow-sky-500/10">
+          <svg class="w-7 h-7 text-sky-400 group-hover:rotate-30 transition-transform duration-300" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round">
+            <polygon points="32,6 54,19 54,45 32,58 10,45 10,19" />
+            <circle cx="32" cy="32" r="13" stroke-dasharray="6 3" />
+          </svg>
+          <span class="text-xs font-semibold text-sky-300 hidden sm:inline">Menu</span>
+        </button>
+
+        <div>
+          <span class="text-xs uppercase tracking-widest text-sky-400 font-semibold block">Math 101 Creative Assignment</span>
+          <h1 class="text-sm sm:text-base font-bold text-white leading-tight">World of Chemistry × Linear Algebra</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="activePageBadge" class="px-3 py-1 rounded-full text-xs font-medium bg-sky-500/15 text-sky-300 border border-sky-500/30">
+          Home
+        </span>
+      </div>
+    </div>
+    <!-- Mobile-friendly 1-tap quick nav bar -->
+    <div class="border-t border-slate-800/80 bg-slate-950/95 px-3 py-2 lg:hidden">
+      <div class="mobile-strip text-xs font-medium">
+        <button data-goto="home" class="goto-btn shrink-0 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200">🏠 Home</button>
+        <button data-goto="deep-atoms" class="goto-btn shrink-0 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-emerald-300">⚛️ Deep Atoms</button>
+        <button data-goto="atoms" class="goto-btn shrink-0 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-amber-300">🧪 Atoms</button>
+        <button data-goto="molecules" class="goto-btn shrink-0 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-rose-300">🧬 Molecules</button>
+        <button data-goto="structures" class="goto-btn shrink-0 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-indigo-300">🔷 Structures</button>
+        <button data-goto="game" class="goto-btn shrink-0 px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300">🎮 Mini-Game</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Slide-Out Benzene Sidebar Drawer -->
+  <div id="sidebarOverlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden"></div>
+  <aside id="benzeneSidebar" class="sidebar-drawer fixed top-0 left-0 bottom-0 w-72 bg-slate-950 border-r border-slate-800 z-50 -translate-x-full flex flex-col shadow-2xl">
+    <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <svg class="w-7 h-7 text-sky-400" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5">
+          <polygon points="32,6 54,19 54,45 32,58 10,45 10,19" />
+          <circle cx="32" cy="32" r="12" />
+        </svg>
+        <span class="font-bold text-white text-sm">Benzene Nav</span>
+      </div>
+      <button id="closeSidebarBtn" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white text-xs border border-slate-800">
+        Close ✕
+      </button>
+    </div>
+
+    <nav class="p-3 flex-1 space-y-1.5 overflow-y-auto text-sm">
+      <button data-page="home" class="nav-link w-full text-left px-3.5 py-2.5 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-500/30 font-medium flex items-center justify-between">
+        <span>🏠 Home</span>
+        <span class="text-[10px] mono text-sky-400">Intro</span>
+      </button>
+      <button data-page="deep-atoms" class="nav-link w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-900 text-slate-300 border border-transparent font-medium flex items-center justify-between">
+        <span>⚛️ Deep Inside Atoms</span>
+        <span class="text-[10px] mono text-emerald-400">Builder</span>
+      </button>
+      <button data-page="atoms" class="nav-link w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-900 text-slate-300 border border-transparent font-medium flex items-center justify-between">
+        <span>🧪 Atoms (10 Models)</span>
+        <span class="text-[10px] mono text-amber-400">Groups</span>
+      </button>
+      <button data-page="molecules" class="nav-link w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-900 text-slate-300 border border-transparent font-medium flex items-center justify-between">
+        <span>🧬 Molecules &amp; Chirality</span>
+        <span class="text-[10px] mono text-rose-400">Reflect</span>
+      </button>
+      <button data-page="structures" class="nav-link w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-900 text-slate-300 border border-transparent font-medium flex items-center justify-between">
+        <span>🔷 Structures &amp; J-T / RREF</span>
+        <span class="text-[10px] mono text-indigo-400">Symmetry</span>
+      </button>
+      <button data-page="game" class="nav-link w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-900 text-slate-300 border border-transparent font-medium flex items-center justify-between">
+        <span>🎮 Atom Lab Challenge</span>
+        <span class="text-[10px] mono text-amber-300">Mini-Game</span>
+      </button>
+    </nav>
+
+    <div class="p-4 border-t border-slate-800 text-xs text-slate-400 space-y-1">
+      <div class="font-semibold text-slate-300">Math 101 × Chemistry</div>
+      <p>Interactive 3D simulation powered by Matrices, Vector Spaces, Reflections &amp; Abelian Groups.</p>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- ===================================================== -->
+    <!-- PAGE 1: HOME (WELCOME TO THE WORLD OF CHEMISTRY)      -->
+    <!-- ===================================================== -->
+    <section id="page-home" class="page-section space-y-8">
+      <!-- Hero Title & Intro + Live 3D Preview -->
+      <div class="relative rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/60 p-6 sm:p-10 shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-7 space-y-4 relative z-10">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-300 text-xs font-semibold">
+            Math 101 Creative Assignment
+          </div>
+          <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+            WELCOME TO THE WORLD OF CHEMISTRY
+          </h2>
+          <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+            This interactive website explores how the abstract rules of <strong>Mathematics</strong>—specifically linear algebra and group theory—unlock the hidden 3D behavior of atoms and molecules. Instead of treating chemistry as static diagrams in a textbook, every atom, bond length, and mirror image here is driven live by mathematical equations.
+          </p>
+          <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+            <strong>How Math Helps Us Understand Chemistry:</strong> Using <strong>Rotational Matrices</strong>, we can change our 3D point of view around any atom without distorting its bonds. With <strong>Vector Spaces &amp; Scaling</strong>, we stretch bonds to model <strong>Jahn–Teller (J-T) distortion</strong>, electrostatic repulsion, and stability. Using <strong>Reflection Matrices</strong> (<span class="mono text-rose-300">det = −1</span>), we flip molecules across mirror planes to test <strong>chirality</strong> and compare <strong>enantiomers</strong>. Finally, <strong>Row Echelon Form (RREF)</strong> and <strong>Abelian Groups</strong> let us balance reactions and predict molecular symmetry.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-3">
+            <button data-goto="deep-atoms" class="goto-btn px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-sky-500/20">
+              Start: Deep Inside Atoms →
+            </button>
+            <button data-goto="game" class="goto-btn px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-amber-500/20">
+              🎮 Play Mini-Game
+            </button>
+            <button id="openMenuHeroBtn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-700 transition">
+              Open Benzene Menu
+            </button>
+          </div>
+        </div>
+        <div class="lg:col-span-5 flex flex-col items-center">
+          <div id="heroViewport" class="canvas-box w-full h-64 sm:h-72 rounded-xl border border-slate-800/80 bg-slate-950/70 cursor-grab active:cursor-grabbing"></div>
+          <span class="text-[11px] mono text-sky-400 mt-2">Live 3D Benzene Ring · Drag to Orbit</span>
+        </div>
+      </div>
+
+      <!-- Quick Section Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <button data-goto="deep-atoms" class="goto-btn text-left p-5 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-500/50 transition group space-y-2">
+          <div class="text-2xl">⚛️</div>
+          <h3 class="font-bold text-white group-hover:text-emerald-300 transition">Deep Inside Atoms</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">Create a unique atom from nucleons &amp; electron clouds, adjust repulsion, and test stability using scaling &amp; rotation matrices.</p>
+        </button>
+        <button data-goto="atoms" class="goto-btn text-left p-5 rounded-xl bg-slate-900 border border-slate-800 hover:border-amber-500/50 transition group space-y-2">
+          <div class="text-2xl">🧪</div>
+          <h3 class="font-bold text-white group-hover:text-amber-300 transition">Atoms (10 Models)</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">Explore 10 periodic-group atom models. Change 3D POV with rotational matrices and stretch bond lengths with vector scaling.</p>
+        </button>
+        <button data-goto="molecules" class="goto-btn text-left p-5 rounded-xl bg-slate-900 border border-slate-800 hover:border-rose-500/50 transition group space-y-2">
+          <div class="text-2xl">🧬</div>
+          <h3 class="font-bold text-white group-hover:text-rose-300 transition">Molecules &amp; Chirality</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">Inspect H₂O, CO₂, Benzene, Anthracene &amp; chiral centers. Apply reflection matrices to test enantiomers and chirality.</p>
+        </button>
+        <button data-goto="structures" class="goto-btn text-left p-5 rounded-xl bg-slate-900 border border-slate-800 hover:border-indigo-500/50 transition group space-y-2">
+          <div class="text-2xl">🔷</div>
+          <h3 class="font-bold text-white group-hover:text-indigo-300 transition">Structures, J-T &amp; RREF</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">Model Jahn–Teller distortion in octahedral complexes, Abelian group symmetries, and Row Echelon equation balancing.</p>
+        </button>
+      </div>
+
+      <!-- Mini-Game Callout Banner -->
+      <div class="rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-950/30 via-slate-900 to-sky-950/30 p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1 max-w-2xl">
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-300">Interactive Challenge</div>
+          <h3 class="text-lg font-bold text-white">🎮 Atom Lab Challenge: Solve Matrices to Stabilize Atoms!</h3>
+          <p class="text-xs sm:text-sm text-slate-300">Complete 5 quick Math 101 missions—adjust nucleons, pick rotation &amp; reflection matrices, fix Jahn–Teller distortion, and balance reactions.</p>
+        </div>
+        <button data-goto="game" class="goto-btn px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition">
+          Launch Challenge →
+        </button>
+      </div>
+
+      <!-- Math 101 Topics Used Here -->
+      <div class="rounded-xl border border-sky-500/25 bg-sky-950/20 p-5 space-y-2">
+        <h3 class="text-sm font-bold text-sky-300 uppercase tracking-wider">Math 101 Topics Used Across This Website</h3>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          <strong>1. Rotational Matrices (<span class="mono">SO(3)</span>):</strong> Orbit and reorient atoms in 3D space while preserving distances.
+          <strong>2. Vector Spaces &amp; Scaling:</strong> Stretch/compress bond vectors to simulate J-T distortion and repulsion.
+          <strong>3. Reflection Matrices (<span class="mono">det = −1</span>):</strong> Mirror molecules to generate enantiomers and classify chiral vs. achiral structures.
+          <strong>4. Abelian Groups &amp; Row Echelon Form:</strong> Prove commutative symmetry (<span class="mono">A·B = B·A</span>) and solve stoichiometric matrices.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- PAGE 2: DEEP INSIDE ATOMS (CREATE AN ATOM)            -->
+    <!-- ===================================================== -->
+    <section id="page-deep-atoms" class="page-section hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold text-white">Deep Inside Atoms</h2>
+          <p class="text-xs sm:text-sm text-slate-400">Explore nucleons, electron clouds, and repulsive activity—or create your own custom atom.</p>
+        </div>
+        <button id="createAtomLaunchBtn" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-emerald-500/20">
+          + Create an Atom
+        </button>
+      </div>
+
+      <!-- Sub-Navigation inside Deep Inside Atoms (per sketch) -->
+      <div id="deepAtomIntroBanner" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
+          <div class="text-sm font-bold text-rose-300">1. Nucleons (Nucleus)</div>
+          <p class="text-xs text-slate-400">Protons (+) and Neutrons (0) packed at the origin <span class="mono">[0,0,0]ᵀ</span>. Too few or too many neutrons destabilize the nucleus.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
+          <div class="text-sm font-bold text-sky-300">2. Electron Cloud</div>
+          <p class="text-xs text-slate-400">Electrons occupy 3D vector space shells around the nucleus, scaled by <span class="mono">diag(sₓ, sᵧ, s_z)</span> and rotated by <span class="mono">R(θ)</span>.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
+          <div class="text-sm font-bold text-amber-300">3. Repulsive Activity</div>
+          <p class="text-xs text-slate-400">Like charges repel! Compressing the electron cloud or imbalance between protons &amp; electrons spikes potential energy.</p>
+        </div>
+      </div>
+
+      <!-- Atom Builder Workspace -->
+      <div id="atomBuilderWorkspace" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- 3D Atom Canvas + Stability Graph -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+            <div class="px-4 py-2.5 border-b border-slate-800 flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-300 uppercase tracking-wider">3D Nucleus &amp; Electron Cloud</span>
+              <span id="customAtomNameBadge" class="mono px-2.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                Carbon-12 (Neutral, Stable)
+              </span>
+            </div>
+            <div id="deepAtomViewport" class="canvas-box relative w-full h-72 sm:h-80 bg-gradient-to-b from-slate-950 to-slate-900 cursor-grab active:cursor-grabbing">
+              <div class="absolute bottom-3 left-3 bg-slate-950/85 border border-slate-800 rounded-lg px-3 py-2 text-xs mono space-y-0.5 pointer-events-none">
+                <div>Protons (Z): <span id="hudProtons" class="text-rose-400 font-bold">6</span> · Neutrons (N): <span id="hudNeutrons" class="text-slate-300 font-bold">6</span> · Electrons: <span id="hudElectrons" class="text-sky-400 font-bold">6</span></div>
+                <div>Net Charge: <span id="hudCharge" class="text-emerald-400 font-bold">0</span> · Cloud Scale: <span id="hudScale" class="text-amber-400 font-bold">1.00×</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Repulsion & Stability Virtual Graph -->
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold text-white">Virtual Graph: Repulsive Energy &amp; Stability Curve</h3>
+              <span id="atomStabilityBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                STABLE ATOM
+              </span>
+            </div>
+            <div class="relative h-52">
+              <canvas id="deepAtomChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls & Stability Advisor -->
+        <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
+          <h3 class="text-sm font-bold text-white uppercase tracking-wider border-b border-slate-800 pb-2">Customize Your Unique Atom</h3>
+
+          <div class="space-y-3 text-xs">
+            <label class="block space-y-1">
+              <div class="flex justify-between"><span class="text-rose-300 font-medium">Protons (Z — Atomic Number)</span><span id="valProtons" class="mono font-bold">6</span></div>
+              <input id="inProtons" type="range" min="1" max="20" value="6" class="w-full" />
+            </label>
+            <label class="block space-y-1">
+              <div class="flex justify-between"><span class="text-slate-300 font-medium">Neutrons (N — Nuclear Glue)</span><span id="valNeutrons" class="mono font-bold">6</span></div>
+              <input id="inNeutrons" type="range" min="0" max="26" value="6" class="w-full" />
+            </label>
+            <label class="block space-y-1">
+              <div class="flex justify-between"><span class="text-sky-300 font-medium">Electrons (e⁻ Cloud)</span><span id="valElectrons" class="mono font-bold">6</span></div>
+              <input id="inElectrons" type="range" min="0" max="22" value="6" class="w-full" />
+            </label>
+            <label class="block space-y-1 pt-2 border-t border-slate-800">
+              <div class="flex justify-between"><span class="text-amber-300 font-medium">Vector Scaling (Cloud Radius s)</span><span id="valCloudScale" class="mono font-bold">1.00×</span></div>
+              <input id="inCloudScale" type="range" min="0.45" max="2.0" step="0.05" value="1.0" class="w-full" />
+            </label>
+            <label class="block space-y-1">
+              <div class="flex justify-between"><span class="text-indigo-300 font-medium">Rotational Matrix Angle (θᵧ POV)</span><span id="valAtomRot" class="mono font-bold">0°</span></div>
+              <input id="inAtomRot" type="range" min="0" max="360" value="0" class="w-full" />
+            </label>
+            <label class="block space-y-1">
+              <div class="flex justify-between"><span class="text-rose-300 font-medium">Repulsive Activity Multiplier</span><span id="valRepulsion" class="mono font-bold">1.0×</span></div>
+              <input id="inRepulsion" type="range" min="0.5" max="2.5" step="0.1" value="1.0" class="w-full" />
+            </label>
+          </div>
+
+          <!-- Stability Diagnosis & Fix -->
+          <div id="stabilityAdviceBox" class="rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3.5 space-y-1.5 text-xs">
+            <div class="font-bold text-emerald-300" id="stabilityTitle">Verdict: Stable Neutral Atom</div>
+            <p class="text-slate-300 leading-relaxed" id="stabilityDetail">
+              Your N/Z ratio (1.00) sits right on the nuclear stability belt, protons equal electrons (net charge 0), and the electron cloud scaling (1.00×) minimizes electrostatic repulsion.
+            </p>
+            <button id="autoStabilizeBtn" class="mt-2 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 font-semibold transition">
+              Auto-Stabilize Atom
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Math 101 Explanation Card -->
+      <div class="rounded-xl border border-sky-500/25 bg-sky-950/20 p-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <strong class="text-sky-300">Math 101 Used Here (Rotational Matrices, Vector Spaces &amp; Scaling):</strong>
+        Each nucleon and electron orbital point <span class="mono">v = [x, y, z]ᵀ</span> lives in ℝ³ vector space. Applying a <strong>Scaling Matrix</strong> <span class="mono">S = diag(s, s, s)</span> expands or compresses the electron cloud (changing repulsive energy), while a <strong>Rotational Matrix</strong> <span class="mono">R(θ)</span> rotates the 3D point of view around the nucleus without altering internal distances (<span class="mono">det(R) = 1</span>).
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- PAGE 3: ATOMS (10 MODEL ATOMS BY PERIODIC GROUPS)     -->
+    <!-- ===================================================== -->
+    <section id="page-atoms" class="page-section hidden space-y-5">
+      <div>
+        <h2 class="text-2xl font-bold text-white">Atoms — 10 Model Atoms by Periodic Group</h2>
+        <p class="text-xs sm:text-sm text-slate-400">Pick any of the 10 model atoms grouped by the Periodic Table, then use Rotational Matrices (POV) and Scaling (Bond Length) to transform its 3D structure.</p>
+      </div>
+
+      <!-- Periodic Group Cards Grid (matching CREATIVE 1.jpeg) -->
+      <div id="atomGroupGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-slate-800 flex items-center justify-between text-xs">
+            <span id="selectedModelAtomTitle" class="font-bold text-white">Hydrogen (H) — Group 1</span>
+            <span id="selectedModelBondReadout" class="mono text-sky-300">Bond Length: 0.53 Å</span>
+          </div>
+          <div id="atomsViewport" class="canvas-box w-full h-72 sm:h-96 bg-gradient-to-b from-slate-950 to-slate-900 cursor-grab active:cursor-grabbing"></div>
+        </div>
+
+        <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
+          <h3 class="text-sm font-bold text-white uppercase tracking-wider border-b border-slate-800 pb-2">Transform POV &amp; Bond Length</h3>
+
+          <div class="space-y-2.5 text-xs">
+            <div class="font-semibold text-sky-300">Rotational Matrix (Change 3D POV)</div>
+            <label class="flex items-center gap-3">
+              <span class="w-16 mono">θₓ: <span id="atomRxVal">0°</span></span>
+              <input id="atomRx" type="range" min="-180" max="180" value="0" class="flex-1" />
+            </label>
+            <label class="flex items-center gap-3">
+              <span class="w-16 mono">θᵧ: <span id="atomRyVal">0°</span></span>
+              <input id="atomRy" type="range" min="-180" max="180" value="0" class="flex-1" />
+            </label>
+          </div>
+
+          <div class="space-y-2.5 pt-2 border-t border-slate-800 text-xs">
+            <div class="font-semibold text-amber-300">Vector Scaling (Change Bond Length Only)</div>
+            <label class="flex items-center gap-3">
+              <span class="w-16 mono">Scale s: <span id="atomScaleVal">1.00</span></span>
+              <input id="atomScale" type="range" min="0.5" max="2.0" step="0.05" value="1.0" class="flex-1" />
+            </label>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs space-y-1">
+            <div class="text-slate-400">Live 3×3 Rotation × Scaling Matrix:</div>
+            <pre id="atomMatrixReadout" class="mono text-sky-300 leading-relaxed"></pre>
+          </div>
+
+          <div id="atomModelFact" class="text-xs text-slate-300 bg-slate-950/60 border border-slate-800 rounded-lg p-3 leading-relaxed">
+            Group 1 (Alkali/Hydrogen): Single valence electron in a spherical 1s orbital.
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-sky-500/25 bg-sky-950/20 p-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <strong class="text-sky-300">Math 101 Used Here (Rotational Matrices &amp; Scalar Multiplication):</strong>
+        Changing <span class="mono">θₓ, θᵧ</span> multiplies every atomic coordinate vector by an orthogonal <strong>Rotation Matrix</strong> <span class="mono">R</span>, changing your 3D point of view while keeping bond lengths constant. Adjusting <span class="mono">s</span> scales the basis vectors (<span class="mono">s·v</span>), directly lengthening or shortening bond lengths while keeping atomic radii fixed.
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- PAGE 4: MOLECULES & CHIRALITY (REFLECTION MATRICES)   -->
+    <!-- ===================================================== -->
+    <section id="page-molecules" class="page-section hidden space-y-5">
+      <div>
+        <h2 class="text-2xl font-bold text-white">Molecules, Reflection Matrices &amp; Chirality</h2>
+        <p class="text-xs sm:text-sm text-slate-400">Select a molecule (H₂O, CO₂, Benzene, Anthracene, or Chiral CHFCIBr) and apply a Reflection Matrix (det = −1) to test enantiomers and chirality.</p>
+      </div>
+
+      <!-- Molecule Cards (matching CREATIVE 2.jpeg + Chiral center) -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
+        <button data-mol="H2O" class="mol-card p-3 rounded-xl border border-sky-500 bg-sky-500/15 text-left transition">
+          <div class="font-bold text-white">H₂O</div>
+          <div class="text-slate-400">Water · Achiral</div>
+        </button>
+        <button data-mol="CO2" class="mol-card p-3 rounded-xl border border-slate-800 bg-slate-900 hover:border-slate-700 text-left transition">
+          <div class="font-bold text-white">CO₂</div>
+          <div class="text-slate-400">Linear · Achiral</div>
+        </button>
+        <button data-mol="BENZENE" class="mol-card p-3 rounded-xl border border-slate-800 bg-slate-900 hover:border-slate-700 text-left transition">
+          <div class="font-bold text-white">Benzene (C₆H₆)</div>
+          <div class="text-slate-400">Planar Ring · Achiral</div>
+        </button>
+        <button data-mol="ANTHRACENE" class="mol-card p-3 rounded-xl border border-slate-800 bg-slate-900 hover:border-slate-700 text-left transition">
+          <div class="font-bold text-white">Anthracene</div>
+          <div class="text-slate-400">3 Fused Rings · Achiral</div>
+        </button>
+        <button data-mol="CHIRAL" class="mol-card p-3 rounded-xl border border-slate-800 bg-slate-900 hover:border-rose-500/50 text-left transition">
+          <div class="font-bold text-rose-300">CHFCIBr</div>
+          <div class="text-slate-400">4 Diff Groups · Chiral!</div>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-slate-800 flex items-center justify-between text-xs flex-wrap gap-2">
+            <span id="molTitleBar" class="font-bold text-white">H₂O — Original + Mirror Image</span>
+            <span id="chiralStatusBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">
+              ACHIRAL (Superimposable)
+            </span>
+          </div>
+          <div id="moleculesViewport" class="canvas-box w-full h-72 sm:h-96 bg-gradient-to-b from-slate-950 to-slate-900 cursor-grab active:cursor-grabbing"></div>
+        </div>
+
+        <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
+          <h3 class="text-sm font-bold text-white uppercase tracking-wider border-b border-slate-800 pb-2">Reflection Matrix Lab (det = −1)</h3>
+
+          <div class="space-y-2 text-xs">
+            <div class="text-slate-400">Choose Mirror Plane Reflection Matrix:</div>
+            <div class="grid grid-cols-3 gap-2">
+              <button data-reflect="none" class="reflect-btn py-2 px-2 rounded-lg border border-slate-700 bg-slate-800 text-slate-200 font-medium">Original Only</button>
+              <button data-reflect="yz" class="reflect-btn py-2 px-2 rounded-lg border border-rose-500 bg-rose-500/20 text-rose-200 font-medium">Mirror YZ<br><span class="mono text-[10px]">diag(-1,1,1)</span></button>
+              <button data-reflect="xz" class="reflect-btn py-2 px-2 rounded-lg border border-slate-700 bg-slate-800 text-slate-200 font-medium">Mirror XZ<br><span class="mono text-[10px]">diag(1,-1,1)</span></button>
+            </div>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs space-y-1.5">
+            <div class="flex justify-between">
+              <span class="text-slate-400">Active Matrix Determinant:</span>
+              <span id="reflectDetVal" class="mono font-bold text-rose-400">det(M) = -1.00 (Enantiomer Flip)</span>
+            </div>
+            <pre id="reflectMatrixDisplay" class="mono text-sky-300 pt-1"></pre>
+          </div>
+
+          <div id="chiralityExplanation" class="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5 text-xs text-slate-300 leading-relaxed space-y-1">
+            <strong class="text-white">Chirality Check:</strong>
+            <span id="chiralityText">H₂O has internal mirror planes, so its reflection can be rotated back onto the original—making it Achiral. Switch to <strong>CHFCIBr</strong> to see two non-superimposable Enantiomers!</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-sky-500/25 bg-sky-950/20 p-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <strong class="text-sky-300">Math 101 Used Here (Reflection Matrices &amp; Determinants):</strong>
+        A reflection across the YZ-plane uses <span class="mono">M = diag(−1, 1, 1)</span>, which has <span class="mono">det(M) = −1</span>. Unlike rotations (<span class="mono">det = +1</span>), an improper transformation reverses handedness. If no rotation matrix <span class="mono">R</span> can map the reflected image back onto the original, the molecule is <strong>Chiral</strong> and the pair are <strong>Enantiomers</strong>.
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- PAGE 5: STRUCTURES (J-T DISTORTION, ABELIAN & RREF)   -->
+    <!-- ===================================================== -->
+    <section id="page-structures" class="page-section hidden space-y-5">
+      <div>
+        <h2 class="text-2xl font-bold text-white">Structures: Jahn–Teller Distortion, Abelian Groups &amp; RREF</h2>
+        <p class="text-xs sm:text-sm text-slate-400">Model octahedral J-T distortion with vector scaling, test Abelian symmetry commutativity, and balance reactions with Row Echelon Form.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- 3D Octahedral J-T Complex -->
+        <div class="lg:col-span-6 bg-slate-900 border border-slate-800 rounded-xl overflow-hidden flex flex-col">
+          <div class="px-4 py-2.5 border-b border-slate-800 flex items-center justify-between text-xs">
+            <span class="font-bold text-white">[Cu(H₂O)₆]²⁺ Octahedral Complex</span>
+            <span id="jtStatusBadge" class="mono px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              Symmetric (Oh)
+            </span>
+          </div>
+          <div id="structuresViewport" class="canvas-box w-full h-72 bg-gradient-to-b from-slate-950 to-slate-900 cursor-grab active:cursor-grabbing"></div>
+          <div class="p-4 border-t border-slate-800 space-y-3 text-xs">
+            <div class="font-semibold text-amber-300">Jahn–Teller Distortion (Axial λ_z vs. Equatorial λ_xy)</div>
+            <label class="flex items-center gap-3">
+              <span class="w-28 mono">Axial (Z): <span id="jtZVal">1.00×</span></span>
+              <input id="jtZSlider" type="range" min="0.6" max="1.8" step="0.05" value="1.0" class="flex-1" />
+            </label>
+            <label class="flex items-center gap-3">
+              <span class="w-28 mono">Equatorial (XY): <span id="jtXYVal">1.00×</span></span>
+              <input id="jtXYSlider" type="range" min="0.6" max="1.8" step="0.05" value="1.0" class="flex-1" />
+            </label>
+            <div id="jtExplain" class="text-slate-300 bg-slate-950 p-2.5 rounded border border-slate-800">
+              Equal eigenvalues (λ_z = λ_xy = 1.00): Ideal octahedral symmetry. Drag Axial Z > 1.00 for J-T Elongation!
+            </div>
+          </div>
+        </div>
+
+        <!-- Abelian Group + Row Echelon Form -->
+        <div class="lg:col-span-6 space-y-4">
+          <!-- Abelian Group Card -->
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+            <h3 class="text-sm font-bold text-amber-300">Abelian Group Symmetry (C₂ᵥ Commutativity)</h3>
+            <p class="text-xs text-slate-400">In an Abelian point group, any two symmetry operations commute (<span class="mono">A · B = B · A</span>) and all modes are 1D non-degenerate.</p>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <select id="structOpA" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 mono">
+                <option value="C2">A = C₂ (180° Rot)</option>
+                <option value="Sv">A = σᵥ (XZ Mirror)</option>
+                <option value="Svp">A = σᵥ' (YZ Mirror)</option>
+              </select>
+              <select id="structOpB" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 mono">
+                <option value="Sv">B = σᵥ (XZ Mirror)</option>
+                <option value="C2">B = C₂ (180° Rot)</option>
+                <option value="Svp">B = σᵥ' (YZ Mirror)</option>
+              </select>
+            </div>
+            <button id="checkAbelianBtn" class="w-full py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold transition">
+              Verify A · B = B · A
+            </button>
+            <div id="structAbelianResult" class="mono text-xs text-emerald-300 bg-slate-950 p-2.5 rounded border border-slate-800 text-center">
+              C₂ · σᵥ = σᵥ'  and  σᵥ · C₂ = σᵥ' (Abelian!)
+            </div>
+          </div>
+
+          <!-- Row Echelon Form Card -->
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-emerald-300">Row Echelon Form (RREF) Balancer</h3>
+              <select id="structRxSelect" class="bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs mono">
+                <option value="water">H₂ + O₂ → H₂O</option>
+                <option value="methane">CH₄ + O₂ → CO₂ + H₂O</option>
+              </select>
+            </div>
+            <pre id="structRrefMatrix" class="mono text-xs bg-slate-950 p-3 rounded border border-slate-800 text-slate-200 overflow-x-auto"></pre>
+            <div class="flex items-center justify-between gap-2">
+              <span id="structRrefResult" class="mono text-xs text-emerald-300"></span>
+              <button id="structRrefNextBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
+                Next Row Op →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-sky-500/25 bg-sky-950/20 p-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <strong class="text-sky-300">Math 101 Used Here (Eigenvalues, Abelian Groups &amp; Row Echelon Form):</strong>
+        <strong>Jahn–Teller distortion</strong> is a diagonal linear transformation where axial eigenvalue <span class="mono">λ_z ≠ λ_xy</span> splits d-orbital energy levels to lower total energy. <strong>Abelian Groups</strong> prove symmetry operations commute, and <strong>Row Echelon Form</strong> solves <span class="mono">Ax = 0</span> for balanced chemical equations.
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- PAGE 6: ATOM LAB CHALLENGE (MINI-GAME)                -->
+    <!-- ===================================================== -->
+    <section id="page-game" class="page-section hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold text-white">🎮 Atom Lab Challenge — Math 101 Mini-Game</h2>
+          <p class="text-xs sm:text-sm text-slate-400">Read the lab requirements, solve the matrix or vector puzzle, and stabilize the 3D atom!</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="gameScoreBadge" class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold mono">
+            Score: 0 / 500
+          </span>
+          <button id="gameMuteBtn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200">
+            🔊 Sound: ON
+          </button>
+          <button id="gameNewSetBtn" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition">
+            🔀 New Random Set
+          </button>
+        </div>
+      </div>
+
+      <!-- Level Progress Pills -->
+      <div id="gameLevelBar" class="grid grid-cols-5 gap-2 text-xs"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Live 3D Challenge Viewport -->
+        <div class="lg:col-span-6 bg-slate-900 border border-slate-800 rounded-xl overflow-hidden flex flex-col">
+          <div class="px-4 py-2.5 border-b border-slate-800 flex items-center justify-between text-xs">
+            <span id="gameViewportLabel" class="font-bold text-white">Level 1: Stabilize Helium-4</span>
+            <span id="gameStatusPill" class="px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 font-semibold">
+              Needs Stabilization
+            </span>
+          </div>
+          <div id="gameViewport" class="canvas-box w-full h-72 sm:h-80 bg-gradient-to-b from-slate-950 to-slate-900 cursor-grab active:cursor-grabbing"></div>
+          <div id="gameFeedbackBox" class="p-3.5 border-t border-slate-800 bg-slate-950/70 text-xs text-slate-300">
+            Adjust the controls on the right and click <strong>Verify &amp; Stabilize</strong>!
+          </div>
+        </div>
+
+        <!-- Puzzle Controls -->
+        <div class="lg:col-span-6 bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4 flex flex-col justify-between">
+          <div class="space-y-4">
+            <div class="rounded-xl bg-sky-950/30 border border-sky-500/30 p-3.5 space-y-1">
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-300">Mission Requirements</div>
+              <p id="gameReqText" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+            </div>
+
+            <div id="gameControlsArea" class="space-y-3 text-xs"></div>
+          </div>
+
+          <div class="space-y-2 pt-3 border-t border-slate-800">
+            <div id="gameHintText" class="hidden text-xs text-amber-300 bg-amber-950/30 border border-amber-500/30 rounded-lg p-2.5"></div>
+            <div class="flex flex-wrap gap-2">
+              <button id="gameCheckBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition">
+                Verify &amp; Stabilize ✓
+              </button>
+              <button id="gameHintBtn" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-xs font-semibold transition">
+                💡 Hint
+              </button>
+              <button id="gameNextBtn" class="hidden px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm transition">
+                Next Level →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-sky-500/25 bg-sky-950/20 p-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <strong class="text-sky-300">Math 101 Used Here:</strong>
+        Every level tests a core Math 101 concept—<strong>Vector Scaling</strong> (electron cloud equilibrium &amp; J-T distortion), <strong>Rotational Matrices</strong> (90° Z-axis orientation), <strong>Reflection Matrices</strong> (<span class="mono">det = −1</span> enantiomers), and <strong>Row Echelon Form</strong> (reaction balancing).
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================
+    // 1. SIDEBAR & MULTI-PAGE NAVIGATION
+    // =========================================================
+    const sidebar = document.getElementById("benzeneSidebar");
+    const overlay = document.getElementById("sidebarOverlay");
+    const PAGE_NAMES = {
+      "home": "Home",
+      "deep-atoms": "Deep Inside Atoms",
+      "atoms": "Atoms (10 Models)",
+      "molecules": "Molecules & Chirality",
+      "structures": "Structures & J-T / RREF",
+      "game": "Atom Lab Challenge"
+    };
+
+    function openSidebar() {
+      sidebar.classList.remove("-translate-x-full");
+      sidebar.classList.add("sidebar-open");
+      overlay.classList.remove("hidden");
+    }
+    function closeSidebar() {
+      sidebar.classList.add("-translate-x-full");
+      sidebar.classList.remove("sidebar-open");
+      overlay.classList.add("hidden");
+    }
+    document.getElementById("benzeneMenuBtn").addEventListener("click", openSidebar);
+    document.getElementById("openMenuHeroBtn").addEventListener("click", openSidebar);
+    document.getElementById("closeSidebarBtn").addEventListener("click", closeSidebar);
+    overlay.addEventListener("click", closeSidebar);
+
+    const resizeCallbacks = [];
+    function switchPage(pageKey) {
+      document.querySelectorAll(".page-section").forEach((s) => s.classList.add("hidden"));
+      document.getElementById(`page-${pageKey}`).classList.remove("hidden");
+      document.getElementById("activePageBadge").textContent = PAGE_NAMES[pageKey] || pageKey;
+
+      document.querySelectorAll(".nav-link").forEach((btn) => {
+        if (btn.dataset.page === pageKey) {
+          btn.className = "nav-link w-full text-left px-3.5 py-2.5 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-500/30 font-medium flex items-center justify-between";
+        } else {
+          btn.className = "nav-link w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-900 text-slate-300 border border-transparent font-medium flex items-center justify-between";
+        }
+      });
+      closeSidebar();
+      setTimeout(() => resizeCallbacks.forEach((fn) => fn()), 50);
+    }
+
+    document.querySelectorAll(".nav-link").forEach((b) => {
+      b.addEventListener("click", () => switchPage(b.dataset.page));
+    });
+    document.querySelectorAll(".goto-btn").forEach((b) => {
+      b.addEventListener("click", () => switchPage(b.dataset.goto));
+    });
+
+    // =========================================================
+    // 2. THREE.JS VIEWPORT FACTORY (Reusable Orbit + Resize)
+    // =========================================================
+    function createSceneViewport(containerId, initRadius = 4.8) {
+      const container = document.getElementById(containerId);
+      if (typeof THREE === "undefined") {
+        const msg = document.createElement("div");
+        msg.className = "w-full h-full flex items-center justify-center text-xs text-slate-400 p-4 text-center";
+        msg.textContent = "3D WebGL view requires an internet-enabled browser (open via Netlify Drop or Chrome/Safari).";
+        container.appendChild(msg);
+        return { isFallback: true, scene: {}, camera: {}, contentGroup: { children: [], add(){}, remove(){}, rotation: {x:0,y:0,z:0,set(){}} }, renderer: { render(){} } };
+      }
+      try {
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(45, (container.clientWidth || 320) / (container.clientHeight || 240), 0.1, 100);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(container.clientWidth || 320, container.clientHeight || 240);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        container.appendChild(renderer.domElement);
+
+        scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+        const d1 = new THREE.DirectionalLight(0xffffff, 0.85);
+        d1.position.set(5, 7, 5);
+        scene.add(d1);
+        const d2 = new THREE.DirectionalLight(0x38bdf8, 0.35);
+        d2.position.set(-5, -4, -4);
+        scene.add(d2);
+
+        scene.add(new THREE.AxesHelper(2.2));
+        const contentGroup = new THREE.Group();
+        scene.add(contentGroup);
+
+        let dragging = false;
+        let prev = { x: 0, y: 0 };
+        const sph = { theta: 0.65, phi: 1.15, radius: initRadius };
+
+        function updateCam() {
+          sph.phi = Math.max(0.15, Math.min(Math.PI - 0.15, sph.phi));
+          camera.position.set(
+            sph.radius * Math.sin(sph.phi) * Math.sin(sph.theta),
+            sph.radius * Math.cos(sph.phi),
+            sph.radius * Math.sin(sph.phi) * Math.cos(sph.theta)
+          );
+          camera.lookAt(0, 0, 0);
+        }
+        updateCam();
+
+        container.addEventListener("pointerdown", (e) => { dragging = true; prev = { x: e.clientX, y: e.clientY }; });
+        window.addEventListener("pointerup", () => { dragging = false; });
+        window.addEventListener("pointermove", (e) => {
+          if (!dragging) return;
+          sph.theta -= (e.clientX - prev.x) * 0.008;
+          sph.phi -= (e.clientY - prev.y) * 0.008;
+          updateCam();
+          prev = { x: e.clientX, y: e.clientY };
+        });
+        container.addEventListener("wheel", (e) => {
+          e.preventDefault();
+          sph.radius = Math.max(2.5, Math.min(11, sph.radius + e.deltaY * 0.004));
+          updateCam();
+        }, { passive: false });
+
+        function resize() {
+          const w = container.clientWidth;
+          const h = container.clientHeight;
+          if (w > 10 && h > 10) {
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+          }
+        }
+        resizeCallbacks.push(resize);
+        window.addEventListener("resize", resize);
+
+        return { scene, camera, renderer, contentGroup };
+      } catch (err) {
+        return { isFallback: true, scene: {}, camera: {}, contentGroup: { children: [], add(){}, remove(){}, rotation: {x:0,y:0,z:0,set(){}} }, renderer: { render(){} } };
+      }
+    }
+
+    function clearGroup(g) {
+      while (g.children.length > 0) g.remove(g.children[0]);
+    }
+
+    function addBondCylinder(group, p1Arr, p2Arr, color = 0xcbd5e1, radius = 0.06) {
+      if (typeof THREE === 'undefined') return;
+      const p1 = new THREE.Vector3(...p1Arr);
+      const p2 = new THREE.Vector3(...p2Arr);
+      const len = p1.distanceTo(p2);
+      if (len < 0.02) return;
+      const cyl = new THREE.Mesh(
+        new THREE.CylinderGeometry(radius, radius, len, 14),
+        new THREE.MeshStandardMaterial({ color, roughness: 0.4 })
+      );
+      cyl.position.copy(p1).add(p2).multiplyScalar(0.5);
+      cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p2.clone().sub(p1).normalize());
+      group.add(cyl);
+    }
+
+    // =========================================================
+    // 3. PAGE 2: DEEP INSIDE ATOMS (BUILDER + STABILITY)
+    // =========================================================
+    const deepVP = createSceneViewport("deepAtomViewport", 4.6);
+    const ELEMENTS = ["", "Hydrogen", "Helium", "Lithium", "Beryllium", "Boron", "Carbon", "Nitrogen", "Oxygen", "Fluorine", "Neon", "Sodium", "Magnesium", "Aluminum", "Silicon", "Phosphorus", "Sulfur", "Chlorine", "Argon", "Potassium", "Calcium"];
+
+    const deepChart = (typeof Chart !== "undefined") ? new Chart(document.getElementById("deepAtomChart").getContext("2d"), {
+      type: "line",
+      data: {
+        datasets: [
+          { label: "Total Repulsive Energy", data: [], borderColor: "#38bdf8", backgroundColor: "rgba(56,189,248,0.12)", fill: true, tension: 0.35, pointRadius: 0 },
+          { label: "Your Atom State", data: [], borderColor: "#f59e0b", backgroundColor: "#f59e0b", pointRadius: 7, showLine: false }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, animation: { duration: 100 },
+        scales: {
+          x: { type: "linear", min: 0.4, max: 2.1, title: { display: true, text: "Cloud Scaling Factor s", color: "#94a3b8", font: { size: 10 } }, ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.1)" } },
+          y: { min: 0, max: 10, title: { display: true, text: "Instability / Repulsion", color: "#94a3b8", font: { size: 10 } }, ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.1)" } }
+        },
+        plugins: { legend: { labels: { color: "#cbd5e1", font: { size: 10 } } } }
+      }
+    }) : { data: { datasets: [{ data: [] }, { data: [] }] }, update(){} };
+
+    function updateDeepAtom() {
+      const Z = parseInt(document.getElementById("inProtons").value, 10);
+      const N = parseInt(document.getElementById("inNeutrons").value, 10);
+      const E = parseInt(document.getElementById("inElectrons").value, 10);
+      const s = parseFloat(document.getElementById("inCloudScale").value);
+      const rotDeg = parseFloat(document.getElementById("inAtomRot").value);
+      const repMult = parseFloat(document.getElementById("inRepulsion").value);
+
+      document.getElementById("valProtons").textContent = Z;
+      document.getElementById("valNeutrons").textContent = N;
+      document.getElementById("valElectrons").textContent = E;
+      document.getElementById("valCloudScale").textContent = `${s.toFixed(2)}×`;
+      document.getElementById("valAtomRot").textContent = `${rotDeg}°`;
+      document.getElementById("valRepulsion").textContent = `${repMult.toFixed(1)}×`;
+
+      document.getElementById("hudProtons").textContent = Z;
+      document.getElementById("hudNeutrons").textContent = N;
+      document.getElementById("hudElectrons").textContent = E;
+      const charge = Z - E;
+      document.getElementById("hudCharge").textContent = charge > 0 ? `+${charge}` : `${charge}`;
+      document.getElementById("hudScale").textContent = `${s.toFixed(2)}×`;
+
+      // Stability Logic
+      const idealN = Z === 1 ? 0 : Math.round(Z * 1.05);
+      const nDiff = Math.abs(N - idealN);
+      const nuclearStable = Z === 1 ? (N <= 1) : (nDiff <= 2);
+      const chargeStable = Math.abs(charge) === 0;
+      const cloudStable = s >= 0.8 && s <= 1.3 && repMult <= 1.4;
+      const isStable = nuclearStable && chargeStable && cloudStable;
+
+      const advice = [];
+      if (!nuclearStable) {
+        advice.push(N < idealN ? `Add ${idealN - N} neutron(s) to balance proton-proton repulsion in the nucleus.` : `Remove ${N - idealN} excess neutron(s) to avoid beta-decay instability.`);
+      }
+      if (!chargeStable) {
+        advice.push(charge > 0 ? `Add ${charge} electron(s) to neutralize the +${charge} positive charge.` : `Remove ${Math.abs(charge)} electron(s) to reduce electron-electron repulsion.`);
+      }
+      if (!cloudStable) {
+        advice.push(`Adjust vector scaling s toward 1.00× (and keep repulsion ≤ 1.4×) to minimize potential energy.`);
+      }
+
+      const badge = document.getElementById("atomStabilityBadge");
+      const box = document.getElementById("stabilityAdviceBox");
+      const title = document.getElementById("stabilityTitle");
+      const detail = document.getElementById("stabilityDetail");
+      const nameBadge = document.getElementById("customAtomNameBadge");
+
+      const elName = `${ELEMENTS[Z]}-${Z + N}`;
+      if (isStable) {
+        badge.textContent = "STABLE ATOM";
+        badge.className = "px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+        box.className = "rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3.5 space-y-1.5 text-xs";
+        title.textContent = `Verdict: ${elName} is Stable!`;
+        title.className = "font-bold text-emerald-300";
+        detail.textContent = "Nuclear N/Z ratio is balanced, net charge is 0, and electron cloud repulsion is at minimum energy.";
+        nameBadge.textContent = `${elName} (Neutral, Stable)`;
+      } else {
+        badge.textContent = "UNSTABLE";
+        badge.className = "px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30";
+        box.className = "rounded-xl border border-rose-500/30 bg-rose-950/20 p-3.5 space-y-1.5 text-xs";
+        title.textContent = `Verdict: ${elName} is Unstable — How to Fix:`;
+        title.className = "font-bold text-rose-300";
+        detail.textContent = advice.join(" ");
+        nameBadge.textContent = `${elName} (Unstable)`;
+      }
+
+      // Render 3D Nucleus & Electron Cloud
+      clearGroup(deepVP.contentGroup);
+      const rotRad = (rotDeg * Math.PI) / 180;
+      deepVP.contentGroup.rotation.y = rotRad;
+
+      const totalNucleons = Z + N;
+      for (let i = 0; i < totalNucleons; i++) {
+        const isProton = i < Z;
+        const phi = Math.acos(1 - 2 * (i + 0.5) / totalNucleons);
+        const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+        const r = totalNucleons === 1 ? 0 : 0.16 * Math.cbrt(totalNucleons);
+        const mesh = new THREE.Mesh(
+          new THREE.SphereGeometry(0.14, 16, 16),
+          new THREE.MeshStandardMaterial({ color: isProton ? 0xf43f5e : 0x94a3b8, roughness: 0.3 })
+        );
+        mesh.position.set(r * Math.sin(phi) * Math.cos(theta), r * Math.sin(phi) * Math.sin(theta), r * Math.cos(phi));
+        deepVP.contentGroup.add(mesh);
+      }
+
+      // Electron Cloud Shell (scaled by s)
+      const cloudRadius = 1.45 * s;
+      const cloudMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(cloudRadius, 28, 28),
+        new THREE.MeshBasicMaterial({ color: isStable ? 0x38bdf8 : 0xf43f5e, transparent: true, opacity: 0.14, wireframe: true })
+      );
+      deepVP.contentGroup.add(cloudMesh);
+
+      // Electrons on shells
+      for (let e = 0; e < E; e++) {
+        const shellR = (e < 2 ? 0.95 : e < 10 ? 1.35 : 1.75) * s;
+        const angle = (e / Math.max(1, E)) * Math.PI * 2;
+        const tilt = (e % 3) * 0.7;
+        const eMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(0.08, 12, 12),
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.6 })
+        );
+        eMesh.position.set(shellR * Math.cos(angle), shellR * Math.sin(angle) * Math.sin(tilt), shellR * Math.sin(angle) * Math.cos(tilt));
+        deepVP.contentGroup.add(eMesh);
+      }
+
+      // Update Virtual Graph
+      const pts = [];
+      const penalty = Math.abs(charge) * 0.8 + (nuclearStable ? 0 : 2.0);
+      for (let x = 0.45; x <= 2.05; x += 0.05) {
+        const y = Math.min(10, repMult * 3.5 * Math.pow(1 - Math.exp(-2.2 * (x - 1.0)), 2) + 0.5 + penalty);
+        pts.push({ x: Number(x.toFixed(2)), y: Number(y.toFixed(2)) });
+      }
+      const curY = Math.min(10, repMult * 3.5 * Math.pow(1 - Math.exp(-2.2 * (s - 1.0)), 2) + 0.5 + penalty);
+      deepChart.data.datasets[0].data = pts;
+      deepChart.data.datasets[1].data = [{ x: s, y: Number(curY.toFixed(2)) }];
+      deepChart.update();
+    }
+
+    ["inProtons", "inNeutrons", "inElectrons", "inCloudScale", "inAtomRot", "inRepulsion"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateDeepAtom);
+    });
+    document.getElementById("autoStabilizeBtn").addEventListener("click", () => {
+      const Z = parseInt(document.getElementById("inProtons").value, 10);
+      document.getElementById("inNeutrons").value = Z === 1 ? 0 : Math.round(Z * 1.05);
+      document.getElementById("inElectrons").value = Z;
+      document.getElementById("inCloudScale").value = 1.0;
+      document.getElementById("inRepulsion").value = 1.0;
+      updateDeepAtom();
+    });
+    document.getElementById("createAtomLaunchBtn").addEventListener("click", () => {
+      document.getElementById("atomBuilderWorkspace").scrollIntoView({ behavior: "smooth" });
+    });
+
+    // =========================================================
+    // 4. PAGE 3: 10 MODEL ATOMS BY PERIODIC GROUPS
+    // =========================================================
+    const atomsVP = createSceneViewport("atomsViewport", 4.4);
+    const MODEL_ATOMS = [
+      { sym: "H", name: "Hydrogen", group: "Group 1", color: 0x38bdf8, r: 0.53, bonds: 1, fact: "Group 1: Simplest atom (1p⁺, 1e⁻). Basis of 1s orbital vector space." },
+      { sym: "Be", name: "Beryllium", group: "Group 2", color: 0x34d399, r: 1.12, bonds: 2, fact: "Group 2: Alkaline earth metal forming linear sp-hybridized bonds (180°)." },
+      { sym: "Ti", name: "Titanium", group: "Group 4", color: 0x94a3b8, r: 1.47, bonds: 4, fact: "Group 4: Transition metal with d-orbitals forming tetrahedral complexes." },
+      { sym: "Cr", name: "Chromium", group: "Group 6", color: 0xa78bfa, r: 1.28, bonds: 6, fact: "Group 6: Forms octahedral coordination complexes (6 ligands)." },
+      { sym: "Fe", name: "Iron", group: "Group 8", color: 0xf97316, r: 1.26, bonds: 6, fact: "Group 8: Central atom in hemoglobin; d-orbital splitting governs spin." },
+      { sym: "Ni", name: "Nickel", group: "Group 10", color: 0x4ade80, r: 1.24, bonds: 4, fact: "Group 10: Commonly forms square-planar 2D subspace complexes." },
+      { sym: "Cu", name: "Copper", group: "Group 11", color: 0xf59e0b, r: 1.28, bonds: 6, fact: "Group 11: Famous for Jahn–Teller distortion in octahedral complexes." },
+      { sym: "C", name: "Carbon", group: "Group 14", color: 0x64748b, r: 0.77, bonds: 4, fact: "Group 14: Forms 4 tetrahedral sp³ bonds (109.5°) spanning ℝ³." },
+      { sym: "O", name: "Oxygen", group: "Group 16", color: 0xef4444, r: 0.73, bonds: 2, fact: "Group 16: High electronegativity; forms bent 104.5° bonds in H₂O." },
+      { sym: "Ne", name: "Neon", group: "Group 18", color: 0xf472b6, r: 0.71, bonds: 0, fact: "Group 18: Noble gas with a completely filled, symmetric octet shell." }
+    ];
+    let activeAtomIdx = 0;
+
+    function buildAtomGroupGrid() {
+      const grid = document.getElementById("atomGroupGrid");
+      grid.innerHTML = "";
+      MODEL_ATOMS.forEach((a, i) => {
+        const btn = document.createElement("button");
+        btn.className = i === activeAtomIdx
+          ? "p-2.5 rounded-xl border border-amber-400 bg-amber-500/15 text-left transition"
+          : "p-2.5 rounded-xl border border-slate-800 bg-slate-900 hover:border-slate-700 text-left transition";
+        btn.innerHTML = `<div class="font-bold text-white">${i + 1}. ${a.sym} (${a.name})</div><div class="text-slate-400 text-[11px]">${a.group}</div>`;
+        btn.addEventListener("click", () => {
+          activeAtomIdx = i;
+          buildAtomGroupGrid();
+          renderModelAtom();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderModelAtom() {
+      const a = MODEL_ATOMS[activeAtomIdx];
+      const rx = (parseFloat(document.getElementById("atomRx").value) * Math.PI) / 180;
+      const ry = (parseFloat(document.getElementById("atomRy").value) * Math.PI) / 180;
+      const s = parseFloat(document.getElementById("atomScale").value);
+
+      document.getElementById("atomRxVal").textContent = `${document.getElementById("atomRx").value}°`;
+      document.getElementById("atomRyVal").textContent = `${document.getElementById("atomRy").value}°`;
+      document.getElementById("atomScaleVal").textContent = s.toFixed(2);
+
+      document.getElementById("selectedModelAtomTitle").textContent = `${a.name} (${a.sym}) — ${a.group}`;
+      document.getElementById("selectedModelBondReadout").textContent = `Bond Length: ${(a.r * s).toFixed(2)} Å`;
+      document.getElementById("atomModelFact").textContent = a.fact;
+
+      // Matrix readout
+      const cX = Math.cos(rx), sX = Math.sin(rx), cY = Math.cos(ry), sY = Math.sin(ry);
+      const M = [
+        [s * cY, s * sY * sX, s * sY * cX],
+        [0, s * cX, -s * sX],
+        [-s * sY, s * cY * sX, s * cY * cX]
+      ];
+      document.getElementById("atomMatrixReadout").textContent = M.map(row => `[ ${row.map(v => v.toFixed(2).padStart(5)).join(" ")} ]`).join("\n");
+
+      clearGroup(atomsVP.contentGroup);
+      atomsVP.contentGroup.rotation.set(rx, ry, 0);
+
+      // Central atom
+      atomsVP.contentGroup.add(new THREE.Mesh(
+        new THREE.SphereGeometry(0.42, 28, 28),
+        new THREE.MeshStandardMaterial({ color: a.color, roughness: 0.25 })
+      ));
+
+      // Valence bond vectors
+      const dirs = a.bonds === 1 ? [[1,0,0]]
+        : a.bonds === 2 ? [[1,0.3,0],[-1,0.3,0]]
+        : a.bonds === 4 ? [[1,1,1],[-1,-1,1],[-1,1,-1],[1,-1,-1]]
+        : a.bonds === 6 ? [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]
+        : [];
+
+      dirs.forEach((d) => {
+        const len = Math.hypot(...d);
+        const pos = d.map(v => (v / len) * a.r * 1.3 * s);
+        const sat = new THREE.Mesh(
+          new THREE.SphereGeometry(0.22, 20, 20),
+          new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.3 })
+        );
+        sat.position.set(...pos);
+        atomsVP.contentGroup.add(sat);
+        addBondCylinder(atomsVP.contentGroup, [0, 0, 0], pos);
+      });
+    }
+
+    ["atomRx", "atomRy", "atomScale"].forEach(id => document.getElementById(id).addEventListener("input", renderModelAtom));
+
+    // =========================================================
+    // 5. PAGE 4: MOLECULES & CHIRALITY (REFLECTION MATRICES)
+    // =========================================================
+    const molVP = createSceneViewport("moleculesViewport", 5.5);
+    const MOL_DATA = {
+      H2O: {
+        name: "H₂O (Water)", chiral: false,
+        atoms: [{ c: 0xef4444, r: 0.36, p: [0,0,0] }, { c: 0x38bdf8, r: 0.22, p: [0.76,0.58,0] }, { c: 0x38bdf8, r: 0.22, p: [-0.76,0.58,0] }],
+        bonds: [[0,1],[0,2]],
+        msg: "H₂O has internal mirror planes, so its reflection can be rotated back onto the original—making it Achiral."
+      },
+      CO2: {
+        name: "CO₂ (Carbon Dioxide)", chiral: false,
+        atoms: [{ c: 0x64748b, r: 0.36, p: [0,0,0] }, { c: 0xef4444, r: 0.3, p: [1.16,0,0] }, { c: 0xef4444, r: 0.3, p: [-1.16,0,0] }],
+        bonds: [[0,1],[0,2]],
+        msg: "CO₂ is linear (180°) and symmetric; its mirror image is identical to the original (Achiral)."
+      },
+      BENZENE: {
+        name: "Benzene (C₆H₆)", chiral: false,
+        atoms: Array.from({length: 6}, (_, i) => ({ c: 0x38bdf8, r: 0.24, p: [1.2*Math.cos(i*Math.PI/3), 1.2*Math.sin(i*Math.PI/3), 0] })),
+        bonds: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0]],
+        msg: "Benzene is a planar hexagon with D₆ₕ symmetry. Reflection across its mirror planes leaves it unchanged (Achiral)."
+      },
+      ANTHRACENE: {
+        name: "Anthracene (C₁₄H₁₀)", chiral: false,
+        atoms: [
+          ...[-1.6, 0, 1.6].flatMap((ox) => Array.from({length: 6}, (_, i) => ({ c: 0xa78bfa, r: 0.18, p: [ox + 0.85*Math.cos(i*Math.PI/3), 0.85*Math.sin(i*Math.PI/3), 0] })))
+        ],
+        bonds: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[6,7],[7,8],[8,9],[9,10],[10,11],[11,6],[12,13],[13,14],[14,15],[15,16],[16,17],[17,12]],
+        msg: "Anthracene has 3 fused planar benzene rings (D₂ₕ Abelian symmetry). Its mirror image is superimposable (Achiral)."
+      },
+      CHIRAL: {
+        name: "CHFCIBr (Chiral Center)", chiral: true,
+        atoms: [
+          { c: 0x64748b, r: 0.34, p: [0,0,0] },       // C
+          { c: 0xf8fafc, r: 0.20, p: [0, 1.15, 0] },   // H (White)
+          { c: 0x4ade80, r: 0.25, p: [1.05,-0.4,0.4] },// F (Green)
+          { c: 0xf59e0b, r: 0.28, p: [-0.9,-0.4,0.6] },// Cl (Amber)
+          { c: 0xf43f5e, r: 0.32, p: [0,-0.4,-1.05] }  // Br (Rose)
+        ],
+        bonds: [[0,1],[0,2],[0,3],[0,4]],
+        msg: "CHFCIBr has 4 different groups attached to Carbon! Reflection (det = −1) creates a non-superimposable Enantiomer — it is CHIRAL."
+      }
+    };
+
+    let activeMol = "H2O";
+    let reflectMode = "yz";
+
+    function renderMoleculePage() {
+      const m = MOL_DATA[activeMol];
+      clearGroup(molVP.contentGroup);
+
+      const offset = reflectMode === "none" ? 0 : -1.55;
+      m.atoms.forEach((a) => {
+        const mesh = new THREE.Mesh(
+          new THREE.SphereGeometry(a.r, 22, 22),
+          new THREE.MeshStandardMaterial({ color: a.c, roughness: 0.25 })
+        );
+        mesh.position.set(a.p[0] + offset, a.p[1], a.p[2]);
+        molVP.contentGroup.add(mesh);
+      });
+      m.bonds.forEach(([i, j]) => {
+        const p1 = [m.atoms[i].p[0] + offset, m.atoms[i].p[1], m.atoms[i].p[2]];
+        const p2 = [m.atoms[j].p[0] + offset, m.atoms[j].p[1], m.atoms[j].p[2]];
+        addBondCylinder(molVP.contentGroup, p1, p2);
+      });
+
+      if (reflectMode !== "none") {
+        // Mirror plane
+        const plane = new THREE.Mesh(
+          new THREE.PlaneGeometry(3.2, 3.2),
+          new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.16, side: THREE.DoubleSide })
+        );
+        plane.rotation.y = Math.PI / 2;
+        molVP.contentGroup.add(plane);
+
+        // Reflected Enantiomer
+        const sx = reflectMode === "yz" ? -1 : 1;
+        const sy = reflectMode === "xz" ? -1 : 1;
+        m.atoms.forEach((a) => {
+          const mesh = new THREE.Mesh(
+            new THREE.SphereGeometry(a.r, 22, 22),
+            new THREE.MeshStandardMaterial({ color: a.c, roughness: 0.25 })
+          );
+          mesh.position.set(a.p[0] * sx + 1.55, a.p[1] * sy, a.p[2]);
+          molVP.contentGroup.add(mesh);
+        });
+        m.bonds.forEach(([i, j]) => {
+          const p1 = [m.atoms[i].p[0] * sx + 1.55, m.atoms[i].p[1] * sy, m.atoms[i].p[2]];
+          const p2 = [m.atoms[j].p[0] * sx + 1.55, m.atoms[j].p[1] * sy, m.atoms[j].p[2]];
+          addBondCylinder(molVP.contentGroup, p1, p2, 0xfda4af);
+        });
+      }
+
+      document.getElementById("molTitleBar").textContent = `${m.name} — ${reflectMode === "none" ? "Original" : "Original | Mirror Image"}`;
+      const badge = document.getElementById("chiralStatusBadge");
+      if (m.chiral) {
+        badge.textContent = "CHIRAL (Non-Superimposable Enantiomers)";
+        badge.className = "px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 font-semibold";
+      } else {
+        badge.textContent = "ACHIRAL (Superimposable)";
+        badge.className = "px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold";
+      }
+      document.getElementById("chiralityText").textContent = m.msg;
+
+      document.getElementById("reflectDetVal").textContent = reflectMode === "none" ? "det(I) = +1.00 (Identity)" : "det(M) = -1.00 (Enantiomer Flip)";
+      document.getElementById("reflectMatrixDisplay").textContent =
+        reflectMode === "yz" ? "[ -1  0  0 ]\n[  0  1  0 ]\n[  0  0  1 ]" :
+        reflectMode === "xz" ? "[  1  0  0 ]\n[  0 -1  0 ]\n[  0  0  1 ]" :
+        "[  1  0  0 ]\n[  0  1  0 ]\n[  0  0  1 ]";
+    }
+
+    document.querySelectorAll(".mol-card").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeMol = btn.dataset.mol;
+        document.querySelectorAll(".mol-card").forEach(b => b.className = "mol-card p-3 rounded-xl border border-slate-800 bg-slate-900 hover:border-slate-700 text-left transition");
+        btn.className = "mol-card p-3 rounded-xl border border-sky-500 bg-sky-500/15 text-left transition";
+        renderMoleculePage();
+      });
+    });
+    document.querySelectorAll(".reflect-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        reflectMode = btn.dataset.reflect;
+        document.querySelectorAll(".reflect-btn").forEach(b => b.className = "reflect-btn py-2 px-2 rounded-lg border border-slate-700 bg-slate-800 text-slate-200 font-medium");
+        btn.className = "reflect-btn py-2 px-2 rounded-lg border border-rose-500 bg-rose-500/20 text-rose-200 font-medium";
+        renderMoleculePage();
+      });
+    });
+
+    // =========================================================
+    // 6. PAGE 5: STRUCTURES (J-T DISTORTION, ABELIAN, RREF)
+    // =========================================================
+    const structVP = createSceneViewport("structuresViewport", 4.8);
+    function renderJTComplex() {
+      const lz = parseFloat(document.getElementById("jtZSlider").value);
+      const lxy = parseFloat(document.getElementById("jtXYSlider").value);
+      document.getElementById("jtZVal").textContent = `${lz.toFixed(2)}×`;
+      document.getElementById("jtXYVal").textContent = `${lxy.toFixed(2)}×`;
+
+      const badge = document.getElementById("jtStatusBadge");
+      const exp = document.getElementById("jtExplain");
+      if (Math.abs(lz - lxy) < 0.05) {
+        badge.textContent = "Symmetric (Oh)";
+        badge.className = "mono px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+        exp.textContent = `Equal eigenvalues (λ_z ≈ λ_xy): Ideal octahedral symmetry.`;
+      } else if (lz > lxy) {
+        badge.textContent = "J-T Elongation (D4h)";
+        badge.className = "mono px-2.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30";
+        exp.textContent = `Axial Z-bonds elongated (λ_z = ${lz.toFixed(2)} > λ_xy = ${lxy.toFixed(2)}): lowers dz² orbital repulsion!`;
+      } else {
+        badge.textContent = "J-T Compression (D4h)";
+        badge.className = "mono px-2.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30";
+        exp.textContent = `Axial Z-bonds compressed (λ_z = ${lz.toFixed(2)} < λ_xy = ${lxy.toFixed(2)}): dx²-y² ligands pushed out.`;
+      }
+
+      clearGroup(structVP.contentGroup);
+      // Central Cu2+
+      structVP.contentGroup.add(new THREE.Mesh(
+        new THREE.SphereGeometry(0.42, 24, 24),
+        new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.25 })
+      ));
+      const ligands = [
+        [1.4 * lxy, 0, 0], [-1.4 * lxy, 0, 0],
+        [0, 1.4 * lxy, 0], [0, -1.4 * lxy, 0],
+        [0, 0, 1.4 * lz],  [0, 0, -1.4 * lz]
+      ];
+      ligands.forEach((p, idx) => {
+        const isAxial = idx >= 4;
+        const m = new THREE.Mesh(
+          new THREE.SphereGeometry(0.24, 18, 18),
+          new THREE.MeshStandardMaterial({ color: isAxial ? 0xf59e0b : 0x38bdf8, roughness: 0.3 })
+        );
+        m.position.set(...p);
+        structVP.contentGroup.add(m);
+        addBondCylinder(structVP.contentGroup, [0,0,0], p, isAxial ? 0xfde68a : 0xcbd5e1);
+      });
+    }
+    document.getElementById("jtZSlider").addEventListener("input", renderJTComplex);
+    document.getElementById("jtXYSlider").addEventListener("input", renderJTComplex);
+
+    // Abelian Checker
+    const C2V_MAP = {
+      C2:  { C2: "E", Sv: "σᵥ'", Svp: "σᵥ" },
+      Sv:  { C2: "σᵥ'", Sv: "E", Svp: "C₂" },
+      Svp: { C2: "σᵥ", Sv: "C₂", Svp: "E" }
+    };
+    const OP_LABEL = { C2: "C₂", Sv: "σᵥ", Svp: "σᵥ'" };
+    document.getElementById("checkAbelianBtn").addEventListener("click", () => {
+      const a = document.getElementById("structOpA").value;
+      const b = document.getElementById("structOpB").value;
+      const res = C2V_MAP[a][b];
+      document.getElementById("structAbelianResult").textContent =
+        `${OP_LABEL[a]} · ${OP_LABEL[b]} = ${res}  and  ${OP_LABEL[b]} · ${OP_LABEL[a]} = ${res} (Abelian!)`;
+    });
+
+    // RREF Stepper
+    const STRUCT_RREF = {
+      water: [
+        { m: "H: [ 2  0 -2 | 0 ]\nO: [ 0  2 -1 | 0 ]", r: "Step 0: Atom Matrix A" },
+        { m: "H: [ 1  0 -1.0 | 0 ]\nO: [ 0  1 -0.5 | 0 ]", r: "Step 1: RREF (c = 2 → a = 2, b = 1)" },
+        { m: "2 H₂ + 1 O₂ → 2 H₂O", r: "Balanced Equation!" }
+      ],
+      methane: [
+        { m: "C: [ 1  0 -1  0 | 0 ]\nH: [ 4  0  0 -2 | 0 ]\nO: [ 0  2 -2 -1 | 0 ]", r: "Step 0: Atom Matrix A" },
+        { m: "[ 1  0  0 -0.5 | 0 ]\n[ 0  1  0 -1.0 | 0 ]\n[ 0  0  1 -0.5 | 0 ]", r: "Step 1: RREF (d = 2 → a=1, b=2, c=1)" },
+        { m: "1 CH₄ + 2 O₂ → 1 CO₂ + 2 H₂O", r: "Balanced Equation!" }
+      ]
+    };
+    let sRrefIdx = 0;
+    function renderStructRref() {
+      const key = document.getElementById("structRxSelect").value;
+      const step = STRUCT_RREF[key][sRrefIdx];
+      document.getElementById("structRrefMatrix").textContent = step.m;
+      document.getElementById("structRrefResult").textContent = step.r;
+    }
+    document.getElementById("structRxSelect").addEventListener("change", () => { sRrefIdx = 0; renderStructRref(); });
+    document.getElementById("structRrefNextBtn").addEventListener("click", () => {
+      const key = document.getElementById("structRxSelect").value;
+      sRrefIdx = (sRrefIdx + 1) % STRUCT_RREF[key].length;
+      renderStructRref();
+    });
+
+    // =========================================================
+    // 7. ANIMATION LOOP & INIT
+    // =========================================================
+    // =========================================================
+    // 6B. HERO 3D BENZENE PREVIEW
+    // =========================================================
+    const heroVP = createSceneViewport("heroViewport", 4.0);
+    (function buildHeroBenzene() {
+      const pts = Array.from({ length: 6 }, (_, i) => [1.25 * Math.cos(i * Math.PI / 3), 1.25 * Math.sin(i * Math.PI / 3), 0]);
+      pts.forEach((p, i) => {
+        const cAtom = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 20), new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.25 }));
+        cAtom.position.set(...p);
+        heroVP.contentGroup.add(cAtom);
+        const hPos = [p[0] * 1.55, p[1] * 1.55, 0];
+        const hAtom = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 16), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 }));
+        hAtom.position.set(...hPos);
+        heroVP.contentGroup.add(hAtom);
+        addBondCylinder(heroVP.contentGroup, p, hPos, 0x94a3b8, 0.04);
+        addBondCylinder(heroVP.contentGroup, p, pts[(i + 1) % 6], 0x7dd3fc, 0.06);
+      });
+    })();
+
+    // =========================================================
+    // 6C. ATOM LAB CHALLENGE (MINI-GAME)
+    // =========================================================
+    const gameVP = createSceneViewport("gameViewport", 4.6);
+    let gameMuted = false;
+    let audioCtx = null;
+    function playTone(freq, dur = 0.14) {
+      if (gameMuted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    document.getElementById("gameMuteBtn").addEventListener("click", (e) => {
+      gameMuted = !gameMuted;
+      e.target.textContent = gameMuted ? "🔇 Sound: OFF" : "🔊 Sound: ON";
+    });
+
+    const QUESTION_BANK = [
+      // --- ATOM BUILDER (NUCLEONS + SCALING) ---
+      {
+        id: "he4", title: "Stabilize Helium-4", scene: "atom", z: 2, targetN: 2, targetE: 2, targetS: 1.0,
+        req: "Helium has Z = 2 protons. Set Neutrons (N) = 2, Electrons (e⁻) = 2, and Vector Scaling s = 1.00 to stabilize it.",
+        hint: "Match N = 2, e⁻ = 2, and s = 1.0.",
+        solution: "Step-by-step: With Z = 2, N = 2 gives N/Z = 1.0 (nuclear stability), e⁻ = 2 gives net charge 0, and s = 1.00 sets equilibrium radius.",
+        type: "atom_sliders"
+      },
+      {
+        id: "li7", title: "Stabilize Lithium-7", scene: "atom", z: 3, targetN: 4, targetE: 3, targetS: 1.0,
+        req: "Lithium has Z = 3 protons. Set Neutrons (N) = 4, Electrons (e⁻) = 3, and Vector Scaling s = 1.00.",
+        hint: "Lithium-7 needs 4 neutrons, 3 electrons, and s = 1.0.",
+        solution: "Step-by-step: Z = 3 with N = 4 forms stable Lithium-7, e⁻ = 3 balances charge to 0, and s = 1.00 minimizes electron repulsion.",
+        type: "atom_sliders"
+      },
+      {
+        id: "be9", title: "Stabilize Beryllium-9", scene: "atom", z: 4, targetN: 5, targetE: 4, targetS: 1.0,
+        req: "Beryllium has Z = 4 protons. Set Neutrons (N) = 5, Electrons (e⁻) = 4, and Vector Scaling s = 1.00.",
+        hint: "Set N = 5, e⁻ = 4, and scaling s = 1.0.",
+        solution: "Step-by-step: Z = 4 requires N = 5 neutrons for Beryllium-9 stability, e⁻ = 4 for neutrality, and s = 1.00 for equilibrium.",
+        type: "atom_sliders"
+      },
+      {
+        id: "c12", title: "Stabilize Carbon-12", scene: "atom", z: 6, targetN: 6, targetE: 6, targetS: 1.0,
+        req: "Carbon has Z = 6 protons. Set Neutrons (N) = 6, Electrons (e⁻) = 6, and Vector Scaling s = 1.00.",
+        hint: "Carbon-12 has equal protons, neutrons, and electrons (all 6) at s = 1.0.",
+        solution: "Step-by-step: Z = 6, N = 6 gives N/Z = 1.0, e⁻ = 6 gives zero charge, and s = 1.00 keeps the cloud at equilibrium.",
+        type: "atom_sliders"
+      },
+      // --- ROTATIONAL MATRICES ---
+      {
+        id: "rot90", title: "90° Z-Rotation Matrix", scene: "h2o",
+        req: "Rotate H₂O by +90° around the Z-axis without changing its 0.96 Å bond length. Pick the correct R_z(90°) matrix.",
+        hint: "cos(90°) = 0 and sin(90°) = 1, so row 1 is [0, -1, 0].",
+        solution: "Step-by-step: Using R_z(θ) with θ = 90° (cos90°=0, sin90°=1) gives [[0, -1, 0], [1, 0, 0], [0, 0, 1]] (det = +1, preserves bond length).",
+        type: "mcq",
+        options: [
+          { label: "A)  [[0, -1, 0], [1, 0, 0], [0, 0, 1]]", correct: true },
+          { label: "B)  [[2, 0, 0], [0, 2, 0], [0, 0, 2]]  (Scaling)", correct: false },
+          { label: "C)  [[-1, 0, 0], [0, 1, 0], [0, 0, 1]]  (Reflection)", correct: false }
+        ]
+      },
+      {
+        id: "rot180", title: "180° C₂ Rotation Matrix", scene: "h2o",
+        req: "Apply a 180° C₂ rotation around the Z-axis to H₂O. Which matrix represents R_z(180°)?",
+        hint: "cos(180°) = -1 and sin(180°) = 0.",
+        solution: "Step-by-step: Plugging θ = 180° into R_z(θ) gives cos(180°)=-1, sin(180°)=0, so R_z(180°) = diag(-1, -1, 1) with det = +1.",
+        type: "mcq",
+        options: [
+          { label: "A)  diag(-1, 1, 1)  [det = -1]", correct: false },
+          { label: "B)  diag(-1, -1, 1)  [det = +1]", correct: true },
+          { label: "C)  diag(0, 0, 1)  [det = 0]", correct: false }
+        ]
+      },
+      {
+        id: "rotdet", title: "Rotation Determinant Rule", scene: "h2o",
+        req: "Why does a Rotational Matrix never stretch or shrink atomic bond lengths? What must det(R) equal?",
+        hint: "Pure rotations preserve volume and handedness.",
+        solution: "Step-by-step: Orthogonal rotation matrices have det(R) = +1, meaning they preserve lengths, angles, and handedness.",
+        type: "mcq",
+        options: [
+          { label: "A)  det(R) = 0", correct: false },
+          { label: "B)  det(R) = -1", correct: false },
+          { label: "C)  det(R) = +1", correct: true }
+        ]
+      },
+      // --- JAHN-TELLER & SCALING ---
+      {
+        id: "jt16", title: "Fix J-T Elongation (λ_z = 1.60)", scene: "jt", initLz: 1.6,
+        req: "[Cu(H₂O)₆]²⁺ is elongated along Z (λ_z = 1.60). Enter the scaling factor k needed to bring λ_z back to 1.00 (1.60 × k = 1.00).",
+        hint: "Calculate k = 1.00 / 1.60.",
+        solution: "Step-by-step: Solve 1.60 × k = 1.00 → k = 1.00 / 1.60 = 0.625, restoring symmetric Oh eigenvalues.",
+        type: "number", placeholder: "Enter k (e.g. 0.625)", answer: 0.625, tol: 0.02
+      },
+      {
+        id: "jt20", title: "Fix J-T Elongation (λ_z = 2.00)", scene: "jt", initLz: 2.0,
+        req: "An octahedral complex is stretched to λ_z = 2.00. Enter the scaling factor k to restore λ_z = 1.00 (2.00 × k = 1.00).",
+        hint: "Calculate k = 1.00 / 2.00.",
+        solution: "Step-by-step: Solve 2.00 × k = 1.00 → k = 0.50 to compress the Z-axis back to equilibrium.",
+        type: "number", placeholder: "Enter k (e.g. 0.5)", answer: 0.5, tol: 0.02
+      },
+      {
+        id: "jt08", title: "Fix J-T Compression (λ_z = 0.80)", scene: "jt", initLz: 0.8,
+        req: "An octahedral complex is compressed along Z (λ_z = 0.80). Enter the scaling factor k to stretch λ_z back to 1.00 (0.80 × k = 1.00).",
+        hint: "Calculate k = 1.00 / 0.80.",
+        solution: "Step-by-step: Solve 0.80 × k = 1.00 → k = 1.25 to restore symmetric bond lengths.",
+        type: "number", placeholder: "Enter k (e.g. 1.25)", answer: 1.25, tol: 0.02
+      },
+      // --- REFLECTION & CHIRALITY ---
+      {
+        id: "refyz", title: "YZ Mirror Enantiomer", scene: "h2o",
+        req: "Flip chiral CHFCIBr across the YZ mirror plane to get its Enantiomer. Which Reflection Matrix has det(M) = −1?",
+        hint: "Reflecting across the YZ plane negates X: diag(-1, 1, 1).",
+        solution: "Step-by-step: Reflection across YZ flips x → −x while keeping y, z unchanged: diag(-1, 1, 1) with det = −1.",
+        type: "mcq",
+        options: [
+          { label: "A)  diag(1, 1, 1)  [det = +1]", correct: false },
+          { label: "B)  diag(-1, 1, 1)  [det = -1]", correct: true },
+          { label: "C)  diag(-1, -1, 1)  [det = +1]", correct: false }
+        ]
+      },
+      {
+        id: "refxz", title: "XZ Mirror Enantiomer", scene: "h2o",
+        req: "Reflect a chiral molecule across the XZ mirror plane (flipping Y → −Y). Which matrix performs this reflection?",
+        hint: "Negate the second diagonal entry (Y-axis).",
+        solution: "Step-by-step: Reflecting across XZ maps [x, y, z]ᵀ → [x, -y, z]ᵀ, which is diag(1, -1, 1) with det = −1.",
+        type: "mcq",
+        options: [
+          { label: "A)  diag(1, -1, 1)  [det = -1]", correct: true },
+          { label: "B)  diag(1, 1, 1)  [det = +1]", correct: false },
+          { label: "C)  diag(-1, -1, -1)  [Inversion]", correct: false }
+        ]
+      },
+      {
+        id: "chiralcheck", title: "Chirality Determinant Test", scene: "h2o",
+        req: "A molecule is Chiral if its mirror image is non-superimposable. What determinant signals a mirror reflection?",
+        hint: "Reflections reverse handedness, giving a negative determinant.",
+        solution: "Step-by-step: A proper rotation has det = +1, whereas a mirror reflection reverses orientation and has det = −1.",
+        type: "mcq",
+        options: [
+          { label: "A)  det(M) = +1", correct: false },
+          { label: "B)  det(M) = -1", correct: true },
+          { label: "C)  det(M) = +8", correct: false }
+        ]
+      },
+      // --- ABELIAN GROUPS & RREF ---
+      {
+        id: "abelian1", title: "Abelian Group Commutativity", scene: "h2o",
+        req: "In Water's C₂ᵥ Abelian group, C₂ · σᵥ = σᵥ'. What does σᵥ · C₂ equal?",
+        hint: "In an Abelian group, A · B = B · A.",
+        solution: "Step-by-step: Because C₂ᵥ is Abelian, operations commute: σᵥ · C₂ = C₂ · σᵥ = σᵥ'.",
+        type: "mcq",
+        options: [
+          { label: "A)  E (Identity)", correct: false },
+          { label: "B)  σᵥ'", correct: true },
+          { label: "C)  C₂", correct: false }
+        ]
+      },
+      {
+        id: "rref_water", title: "RREF Balance: Water", scene: "h2o",
+        req: "From RREF of  a H₂ + b O₂ → c H₂O, we get a = c and b = 0.5c. If c = 2, enter coefficients (a, b).",
+        hint: "Plug c = 2 into a = c and b = 0.5c.",
+        solution: "Step-by-step: With c = 2, a = 2 and b = 0.5 × 2 = 1 → 2 H₂ + 1 O₂ → 2 H₂O.",
+        type: "rref", ansA: 2, ansB: 1
+      },
+      {
+        id: "rref_ammonia", title: "RREF Balance: Ammonia", scene: "h2o",
+        req: "From RREF of  a N₂ + b H₂ → c NH₃, we get a = 0.5c and b = 1.5c. If c = 2, enter coefficients (a, b).",
+        hint: "Plug c = 2 into a = 0.5c and b = 1.5c.",
+        solution: "Step-by-step: With c = 2, a = 0.5 × 2 = 1 and b = 1.5 × 2 = 3 → 1 N₂ + 3 H₂ → 2 NH₃.",
+        type: "rref", ansA: 1, ansB: 3
+      }
+    ];
+
+    let GAME_LEVELS = [];
+    let gameIdx = 0;
+    let gameSolved = [false, false, false, false, false];
+    let selectedMcqIdx = -1;
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function pickNewQuestionSet() {
+      let seenIds = [];
+      try {
+        seenIds = JSON.parse(localStorage.getItem("woc_seen_qids") || "[]");
+      } catch (e) { seenIds = []; }
+
+      let unseen = QUESTION_BANK.filter(q => !seenIds.includes(q.id));
+      if (unseen.length < 5) {
+        seenIds = [];
+        unseen = [...QUESTION_BANK];
+      }
+      const chosen = shuffleArray(unseen).slice(0, 5);
+      const updatedSeen = [...seenIds, ...chosen.map(q => q.id)];
+      try { localStorage.setItem("woc_seen_qids", JSON.stringify(updatedSeen)); } catch (e) {}
+
+      GAME_LEVELS = chosen;
+      gameIdx = 0;
+      gameSolved = [false, false, false, false, false];
+      document.getElementById("gameScoreBadge").textContent = "Score: 0 / 500";
+      document.getElementById("gameFeedbackBox").innerHTML = "New randomized set loaded! Adjust the controls and click <strong>Verify &amp; Stabilize</strong>.";
+      loadGameLevel(0);
+    }
+
+    function renderGameScene(stabilized) {
+      clearGroup(gameVP.contentGroup);
+      const lvl = GAME_LEVELS[gameIdx];
+      if (!lvl) return;
+      if (lvl.scene === "atom") {
+        const nVal = parseInt(document.getElementById("gN")?.value || 0, 10);
+        const eVal = parseInt(document.getElementById("gE")?.value || 0, 10);
+        const sVal = parseFloat(document.getElementById("gS")?.value || 1.5);
+        for (let i = 0; i < lvl.z + nVal; i++) {
+          const m = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 16), new THREE.MeshStandardMaterial({ color: i < lvl.z ? 0xf43f5e : 0x94a3b8 }));
+          m.position.set(Math.cos(i * 1.6) * 0.28, Math.sin(i * 1.6) * 0.28, (i % 2 - 0.5) * 0.24);
+          gameVP.contentGroup.add(m);
+        }
+        gameVP.contentGroup.add(new THREE.Mesh(
+          new THREE.SphereGeometry(1.15 * sVal, 24, 24),
+          new THREE.MeshBasicMaterial({ color: stabilized ? 0x34d399 : 0xf43f5e, transparent: true, opacity: 0.16, wireframe: true })
+        ));
+        for (let e = 0; e < eVal; e++) {
+          const em = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 12), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+          const ang = (e / Math.max(1, eVal)) * Math.PI * 2;
+          em.position.set(1.15 * sVal * Math.cos(ang), 1.15 * sVal * Math.sin(ang), 0);
+          gameVP.contentGroup.add(em);
+        }
+      } else if (lvl.scene === "jt") {
+        const lz = stabilized ? 1.0 : (lvl.initLz || 1.6);
+        gameVP.contentGroup.add(new THREE.Mesh(new THREE.SphereGeometry(0.38, 22, 22), new THREE.MeshStandardMaterial({ color: 0xf97316 })));
+        [[1.2,0,0],[-1.2,0,0],[0,1.2,0],[0,-1.2,0],[0,0,1.2*lz],[0,0,-1.2*lz]].forEach((p, idx) => {
+          const m = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), new THREE.MeshStandardMaterial({ color: idx >= 4 ? 0xf59e0b : 0x38bdf8 }));
+          m.position.set(...p);
+          gameVP.contentGroup.add(m);
+          addBondCylinder(gameVP.contentGroup, [0,0,0], p);
+        });
+      } else {
+        const pts = [[0,0,0],[0.76,0.58,0],[-0.76,0.58,0]];
+        pts.forEach((p, i) => {
+          const m = new THREE.Mesh(new THREE.SphereGeometry(i === 0 ? 0.35 : 0.22, 20, 20), new THREE.MeshStandardMaterial({ color: i === 0 ? 0xef4444 : 0x38bdf8 }));
+          m.position.set(...p);
+          gameVP.contentGroup.add(m);
+        });
+        addBondCylinder(gameVP.contentGroup, pts[0], pts[1]);
+        addBondCylinder(gameVP.contentGroup, pts[0], pts[2]);
+        gameVP.contentGroup.rotation.z = (stabilized && lvl.id === "rot90") ? Math.PI / 2 : 0;
+      }
+    }
+
+    function loadGameLevel(idx) {
+      gameIdx = idx;
+      selectedMcqIdx = -1;
+      const lvl = GAME_LEVELS[idx];
+      document.getElementById("gameViewportLabel").textContent = `Q${idx + 1}: ${lvl.title}`;
+      document.getElementById("gameReqText").textContent = lvl.req;
+      document.getElementById("gameHintText").textContent = "Hint: " + lvl.hint;
+      document.getElementById("gameHintText").classList.add("hidden");
+      document.getElementById("gameNextBtn").classList.toggle("hidden", !gameSolved[idx] || idx >= GAME_LEVELS.length - 1);
+
+      const pill = document.getElementById("gameStatusPill");
+      if (gameSolved[idx]) {
+        pill.textContent = "Stabilized ✓";
+        pill.className = "px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold";
+      } else {
+        pill.textContent = "Needs Stabilization";
+        pill.className = "px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 font-semibold";
+      }
+
+      const bar = document.getElementById("gameLevelBar");
+      bar.innerHTML = "";
+      GAME_LEVELS.forEach((_, i) => {
+        const b = document.createElement("button");
+        b.className = i === idx
+          ? "py-2 rounded-lg border border-sky-400 bg-sky-500/20 text-sky-200 font-bold"
+          : gameSolved[i]
+          ? "py-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 font-medium"
+          : "py-2 rounded-lg border border-slate-800 bg-slate-900 text-slate-400";
+        b.textContent = `Q${i + 1}${gameSolved[i] ? " ✓" : ""}`;
+        b.addEventListener("click", () => loadGameLevel(i));
+        bar.appendChild(b);
+      });
+
+      const area = document.getElementById("gameControlsArea");
+      if (lvl.type === "atom_sliders") {
+        area.innerHTML = `
+          <label class="block space-y-1"><div class="flex justify-between"><span>Neutrons (N)</span><span id="gNVal" class="mono font-bold">0</span></div><input id="gN" type="range" min="0" max="8" value="0" class="w-full" /></label>
+          <label class="block space-y-1"><div class="flex justify-between"><span>Electrons (e⁻)</span><span id="gEVal" class="mono font-bold">0</span></div><input id="gE" type="range" min="0" max="8" value="0" class="w-full" /></label>
+          <label class="block space-y-1"><div class="flex justify-between"><span>Vector Scaling (s)</span><span id="gSVal" class="mono font-bold">1.60</span></div><input id="gS" type="range" min="0.6" max="1.8" step="0.1" value="1.6" class="w-full" /></label>
+        `;
+        ["gN", "gE", "gS"].forEach(id => document.getElementById(id).addEventListener("input", () => {
+          document.getElementById("gNVal").textContent = document.getElementById("gN").value;
+          document.getElementById("gEVal").textContent = document.getElementById("gE").value;
+          document.getElementById("gSVal").textContent = parseFloat(document.getElementById("gS").value).toFixed(2);
+          renderGameScene(false);
+        }));
+      } else if (lvl.type === "mcq") {
+        area.innerHTML = "";
+        lvl.options.forEach((opt, oi) => {
+          const btn = document.createElement("button");
+          btn.className = "g-mcq w-full text-left p-3 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 mono text-xs transition";
+          btn.textContent = opt.label;
+          btn.addEventListener("click", () => {
+            selectedMcqIdx = oi;
+            document.querySelectorAll(".g-mcq").forEach(x => x.className = "g-mcq w-full text-left p-3 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 mono text-xs transition");
+            btn.className = "g-mcq w-full text-left p-3 rounded-xl border border-sky-400 bg-sky-500/20 text-sky-200 mono text-xs transition";
+          });
+          area.appendChild(btn);
+        });
+      } else if (lvl.type === "number") {
+        area.innerHTML = `<input id="gNumIn" type="number" step="0.005" placeholder="${lvl.placeholder}" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 mono text-sm text-white outline-none focus:ring-2 focus:ring-sky-400" />`;
+      } else if (lvl.type === "rref") {
+        area.innerHTML = `
+          <div class="grid grid-cols-2 gap-3">
+            <label class="block"><span class="text-slate-400">Coefficient a:</span><input id="gRrefA" type="number" class="mt-1 w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 mono text-sm text-white" placeholder="a" /></label>
+            <label class="block"><span class="text-slate-400">Coefficient b:</span><input id="gRrefB" type="number" class="mt-1 w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 mono text-sm text-white" placeholder="b" /></label>
+          </div>`;
+      }
+      renderGameScene(gameSolved[idx]);
+    }
+
+    document.getElementById("gameHintBtn").addEventListener("click", () => {
+      document.getElementById("gameHintText").classList.toggle("hidden");
+    });
+    document.getElementById("gameNewSetBtn").addEventListener("click", pickNewQuestionSet);
+
+    document.getElementById("gameCheckBtn").addEventListener("click", () => {
+      const lvl = GAME_LEVELS[gameIdx];
+      let ok = false;
+      if (lvl.type === "atom_sliders") {
+        ok = parseInt(document.getElementById("gN").value, 10) === lvl.targetN &&
+             parseInt(document.getElementById("gE").value, 10) === lvl.targetE &&
+             Math.abs(parseFloat(document.getElementById("gS").value) - lvl.targetS) < 0.05;
+      } else if (lvl.type === "mcq") {
+        ok = selectedMcqIdx >= 0 && lvl.options[selectedMcqIdx].correct;
+      } else if (lvl.type === "number") {
+        const val = parseFloat(document.getElementById("gNumIn").value);
+        ok = Number.isFinite(val) && Math.abs(val - lvl.answer) <= lvl.tol;
+      } else if (lvl.type === "rref") {
+        ok = parseInt(document.getElementById("gRrefA").value, 10) === lvl.ansA &&
+             parseInt(document.getElementById("gRrefB").value, 10) === lvl.ansB;
+      }
+
+      const fb = document.getElementById("gameFeedbackBox");
+      if (ok) {
+        gameSolved[gameIdx] = true;
+        playTone(660, 0.12);
+        setTimeout(() => playTone(880, 0.18), 110);
+        const score = gameSolved.filter(Boolean).length * 100;
+        document.getElementById("gameScoreBadge").textContent = `Score: ${score} / 500`;
+        fb.innerHTML = `<div class="space-y-1"><div class="text-emerald-300 font-semibold">You Win! Atom stabilized (+100 pts). ${gameIdx === 4 ? "🏆 All 5 challenges complete!" : ""}</div><div class="text-slate-300">${lvl.solution}</div></div>`;
+        loadGameLevel(gameIdx);
+      } else {
+        playTone(220, 0.18);
+        fb.innerHTML = `<div class="space-y-1"><div class="text-rose-300 font-semibold">Not quite! Here's how to solve it using the requirements:</div><div class="text-slate-300">${lvl.solution}</div></div>`;
+      }
+    });
+
+    document.getElementById("gameNextBtn").addEventListener("click", () => {
+      if (gameIdx < GAME_LEVELS.length - 1) loadGameLevel(gameIdx + 1);
+    });
+
+    pickNewQuestionSet();
+
+    function animateAll() {
+      requestAnimationFrame(animateAll);
+      heroVP.contentGroup.rotation.y += 0.008;
+      heroVP.contentGroup.rotation.x = 0.35;
+      heroVP.renderer.render(heroVP.scene, heroVP.camera);
+      deepVP.renderer.render(deepVP.scene, deepVP.camera);
+      atomsVP.renderer.render(atomsVP.scene, atomsVP.camera);
+      molVP.renderer.render(molVP.scene, molVP.camera);
+      structVP.renderer.render(structVP.scene, structVP.camera);
+      gameVP.renderer.render(gameVP.scene, gameVP.camera);
+    }
+
+    updateDeepAtom();
+    buildAtomGroupGrid();
+    renderModelAtom();
+    renderMoleculePage();
+    renderJTComplex();
+    renderStructRref();
+    animateAll();
+  </script>
+</body>
+</html>
